@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sanspourquoi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{--f:#eef2ff;--t:#17204a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--f:#11162f;--t:#eef0ff;color-scheme:dark}}
+body{margin:0;background:var(--f);color:var(--t);font:16px/1.45 Figtree,system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:24px 16px}
+h1{font:800 clamp(2.5rem,10vw,4.5rem)/1 'Bricolage Grotesque',sans-serif;margin:0 0 8px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+nav button{font:600 .95rem Figtree,sans-serif;color:inherit;background:none;border:2px solid;border-radius:99px;padding:8px 14px;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--t);color:var(--f)}
+#grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}
+.carte{min-height:290px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;text-align:left;font:inherit;padding:22px;border:2px solid #141233;border-radius:28px;box-shadow:0 8px 0 #141233;color:#141233;cursor:pointer;transition:transform .2s}
+.carte b{font:800 1.7rem/1.12 'Bricolage Grotesque',sans-serif}
+.carte i{font-style:normal;font-size:3.5rem}
+.carte p{font-size:1.15rem;margin:0}
+.carte.tourne{transform:scaleX(0)}
+button:focus-visible{outline:4px solid #5b45d6;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.carte{transition:none}}
+.carte svg{width:100%}
+.carte svg text{fill:#141233;stroke:none;font:700 10px Figtree,sans-serif;text-anchor:middle}
+.schema{font-size:2.6rem;text-align:center;white-space:nowrap}
+.schema small{font-size:1.3rem}
+</style>
+</head>
+<body>
+<main>
+<h1>sanspourquoi</h1>
+<p>100 réponses illustrées aux questions du quotidien, en 10 thèmes : du ciel à la cuisine, apprenez quelque chose à chaque carte.</p>
+<nav id="menu"></nav>
+<div id="grille"></div>
+</main>
+<script>
+const T=[
+['Ciel et météo','🌦️',`le ciel est-il bleu|L’air disperse davantage la lumière bleue que la rouge.
+pleut-il|La vapeur d’eau refroidit en montant, forme des gouttes ou des cristaux, qui tombent une fois assez gros.
+les nuages sont-ils blancs|Leurs gouttelettes diffusent toutes les couleurs à peu près autant.
+voit-on des arcs-en-ciel|Les gouttes dévient et réfléchissent la lumière du Soleil en séparant ses couleurs.
+le tonnerre gronde-t-il|L’éclair chauffe brutalement l’air, qui se dilate et produit une onde sonore.
+y a-t-il du vent|L’air se déplace des zones de haute pression vers les zones de basse pression.
+la neige est-elle blanche|Ses nombreux cristaux renvoient la lumière dans toutes les directions.
+le coucher de soleil est-il rouge|La lumière traverse plus d’air, qui écarte surtout le bleu.
+y a-t-il du brouillard|L’air humide refroidit près du sol et des gouttelettes restent en suspension.
+fait-il plus froid en montagne|La pression baisse avec l’altitude : l’air se détend et se refroidit.`],
+['Espace','🪐',`y a-t-il des saisons|L’axe de la Terre est incliné, ce qui change l’ensoleillement au cours de l’année.
+fait-il nuit|La Terre tourne sur elle-même et notre côté se détourne du Soleil.
+la Lune change-t-elle de forme|Nous voyons une part variable de sa moitié éclairée.
+les étoiles scintillent-elles|L’atmosphère agitée dévie leur lumière de façon changeante.
+le Soleil brille-t-il|En son cœur, l’hydrogène fusionne en hélium et libère de l’énergie.
+la Lune a-t-elle des cratères|Des impacts l’ont marquée, et sans air ni pluie les traces durent très longtemps.
+Mars est-elle rouge|Sa poussière contient des oxydes de fer, comme la rouille.
+les astronautes flottent-ils|Ils sont en chute libre permanente autour de la Terre, avec leur vaisseau.
+y a-t-il des marées|L’attraction de la Lune, et un peu du Soleil, varie d’un côté à l’autre de la Terre.
+la nuit est-elle noire|L’Univers a un âge fini et s’étend : la lumière reçue reste limitée.`],
+['Corps humain','🫀',`bâille-t-on|La raison exacte reste débattue ; refroidir le cerveau est une hypothèse.
+transpire-t-on|La sueur refroidit la peau en s’évaporant.
+a-t-on la chair de poule|De petits muscles redressent les poils, un réflexe hérité de nos ancêtres.
+le cœur bat-il|Il pousse le sang qui apporte oxygène et nutriments au corps.
+dort-on|Le sommeil aide notamment à récupérer et à consolider la mémoire.
+a-t-on le hoquet|Le diaphragme se contracte d’un coup et les cordes vocales se ferment.
+les doigts se frippent-ils dans l’eau|Les nerfs resserrent les vaisseaux sous la peau, ce qui la plisse.
+les bleus changent-ils de couleur|Le corps décompose peu à peu le sang échappé sous la peau.
+éternue-t-on|Ce réflexe expulse ce qui irrite le nez.
+le ventre gargouille-t-il|L’intestin et l’estomac brassent des liquides et des gaz.`],
+['Animaux','🦊',`les chats ronronnent-ils|Souvent par bien-être, mais aussi en cas de stress ou de douleur.
+les chiens halètent-ils|Ils évacuent la chaleur en faisant s’évaporer l’eau de la langue et des voies respiratoires.
+les oiseaux chantent-ils|Surtout pour défendre un territoire et attirer un partenaire.
+les flamants sont-ils roses|Leur nourriture contient des pigments appelés caroténoïdes.
+les zèbres ont-ils des rayures|Elles gênent notamment les mouches piqueuses, selon plusieurs études.
+les abeilles fabriquent-elles du miel|C’est leur réserve de nourriture pour les périodes sans fleurs.
+les poissons respirent-ils sous l’eau|Leurs branchies captent l’oxygène dissous.
+les girafes ont-elles un long cou|L’évolution l’a favorisé, sans doute pour se nourrir en hauteur et combattre.
+les lucioles brillent-elles|Une réaction chimique produit de la lumière, qui sert à communiquer.
+les ours hibernent-ils|Ils économisent leur énergie quand la nourriture manque.`],
+['Plantes et nature','🌿',`les feuilles sont-elles vertes|La chlorophylle absorbe surtout le rouge et le bleu, moins le vert.
+les feuilles jaunissent-elles en automne|La chlorophylle se dégrade et laisse voir des pigments jaunes.
+les fleurs sont-elles colorées|Beaucoup attirent ainsi les animaux qui transportent leur pollen.
+les plantes ont-elles des racines|Pour s’ancrer et absorber l’eau et les minéraux.
+les bananes brunissent-elles|Des enzymes et l’oxygène transforment des composés en pigments bruns.
+les cactus ont-ils des épines|Ces feuilles modifiées les protègent et limitent les pertes d’eau.
+la mer est-elle salée|Les roches et les fonds marins apportent des sels qui restent quand l’eau s’évapore.
+les volcans entrent-ils en éruption|Du magma et ses gaz sous pression remontent vers la surface.
+la terre tremble-t-elle|Des roches cèdent brusquement le long de failles et libèrent de l’énergie.
+les rivières vont-elles vers le bas|La gravité entraîne l’eau.`],
+['Cuisine','🍳',`les oignons font-ils pleurer|La coupe libère un gaz qui irrite les yeux.
+le pain lève-t-il|La levure produit du dioxyde de carbone, retenu par la pâte.
+le blanc d’œuf devient-il blanc|La chaleur déplie ses protéines, qui s’accrochent entre elles.
+le piment brûle-t-il|La capsaïcine active des capteurs de chaleur.
+la menthe paraît-elle fraîche|Le menthol active des capteurs du froid.
+l’huile flotte-t-elle sur l’eau|Elle est moins dense et se mélange très peu à l’eau.
+le maïs éclate-t-il|L’eau du grain devient vapeur et fait céder son enveloppe.
+les pâtes gonflent-elles|Leur amidon absorbe l’eau chaude.
+le soda pétille-t-il|Le gaz dissous sous pression s’échappe à l’ouverture.
+le sel conserve-t-il les aliments|Il retire l’eau disponible pour les microbes.`],
+['Maison','🏠',`le savon lave-t-il|Ses molécules accrochent les graisses d’un côté et l’eau de l’autre.
+le fer rouille-t-il|Il réagit avec l’oxygène en présence d’eau.
+le miroir s’embue-t-il|La vapeur se condense sur sa surface froide.
+le métal semble-t-il plus froid que le bois|Il retire plus vite la chaleur de la main.
+la glace flotte-t-elle|Elle est moins dense que l’eau liquide.
+le micro-ondes chauffe-t-il|Ses ondes agitent surtout les molécules d’eau.
+un ballon gonflé à l’hélium monte-t-il|Il pèse moins que l’air qu’il déplace.
+le feu a-t-il besoin d’air|La combustion consomme de l’oxygène.
+les cheveux se dressent-ils avec un ballon|Des charges électriques identiques les font se repousser.
+le réfrigérateur chauffe-t-il derrière|Il rejette à l’extérieur la chaleur prise à l’intérieur.`],
+['Sciences','🔬',`les objets tombent-ils|La Terre les attire par gravité.
+les bateaux flottent-ils|L’eau les pousse vers le haut avec une force égale au poids de l’eau déplacée.
+les avions volent-ils|Les ailes dévient l’air et créent une différence de pression qui porte.
+les aimants attirent-ils le fer|Leur champ aligne de petites zones magnétiques du métal.
+entend-on un écho|Le son rebondit sur une paroi éloignée et revient.
+l’éclair précède-t-il le tonnerre|La lumière est beaucoup plus rapide que le son.
+une paille semble-t-elle cassée dans l’eau|La lumière change de direction en passant de l’eau à l’air.
+freine-t-on mal sur le verglas|Il y a très peu de frottement entre les pneus et la glace.
+les bulles sont-elles rondes|La tension de surface réduit la surface au minimum.
+le noir chauffe-t-il au soleil|Il absorbe davantage de lumière.`],
+['Technologie','💡',`le téléphone chauffe-t-il|Le courant et les calculs dissipent une partie de l’énergie en chaleur.
+les batteries s’usent-elles|Des réactions parasites réduisent peu à peu leur capacité.
+le GPS connaît-il notre position|L’appareil compare le temps d’arrivée des signaux de plusieurs satellites.
+le Wi-Fi traverse-t-il les murs|Les ondes radio en traversent une partie, avec des pertes.
+les LED consomment-elles peu|Elles transforment l’électricité en lumière avec moins de chaleur perdue.
+un écran tactile sent-il le doigt|Souvent, le doigt modifie un champ électrique à sa surface.
+les fils électriques sont-ils en cuivre|Il conduit très bien le courant et se travaille facilement.
+les panneaux solaires produisent-ils du courant|La lumière met en mouvement des électrons dans un semi-conducteur.
+un casque antibruit réduit-il le bruit|Il émet une onde opposée qui annule une partie des sons.
+les ordinateurs comptent-ils en binaire|Deux états électriques sont faciles à distinguer.`],
+['Vie quotidienne','🗓️',`y a-t-il des années bissextiles|Une année solaire dure environ 365,24 jours : on compense.
+la semaine a-t-elle sept jours|C’est un héritage ancien, lié notamment à la Babylonie et à la tradition juive.
+y a-t-il des fuseaux horaires|La Terre tourne : midi au soleil n’arrive pas partout en même temps.
+les feux sont-ils rouges et verts|Ces couleurs viennent en grande partie de la signalisation ferroviaire.
+les touches sont-elles en AZERTY|La disposition dérive des machines à écrire.
+les balles de golf ont-elles des alvéoles|Elles réduisent la traînée et aident la balle à aller plus loin.
+les bouches d’égout sont-elles souvent rondes|Un couvercle rond ne peut pas tomber dans son trou.
+les hublots sont-ils arrondis|Les coins concentreraient les contraintes dans la paroi.
+les jeans ont-ils des rivets|Pour renforcer les endroits qui se déchiraient.
+les timbres sont-ils dentelés|Les perforations permettent de les détacher facilement.`]];
+const cartes=T.flatMap(([nom,icone,txt],n)=>txt.split('\n').map(l=>{const[q,r]=l.split('|');return{q:'Pourquoi '+q+' ?',r,icone,n}}));
+const DOS={
+b0:'<circle cx="24" cy="24" r="14" fill="#ffd84d"/><ellipse cx="100" cy="58" rx="34" ry="30" fill="#fff"/><path stroke="#e0442f" d="M38 30L185 90"/><path stroke="#2f66e0" d="M100 56l-20-36M100 56l38-30M100 56l-48 20M100 56l8 46"/><text x="100" y="9">le bleu part partout</text><text x="148" y="108">le rouge file droit</text><text x="55" y="116">air</text>',
+b1:'<path fill="#fff" d="M75 45a16 16 0 010-32 24 24 0 0144-3 18 18 0 0118 35z"/><path stroke="#e0442f" d="M35 95V35m-7 9l7-9 7 9"/><path stroke="#2f66e0" d="M100 55l-4 14M118 55l-4 14M136 55l-4 14M10 102q12-8 24 0t24 0 24 0 24 0 24 0 24 0 24 0"/><text x="35" y="20">1. monte</text><text x="170" y="28">2. refroidit</text><text x="160" y="68">3. tombe</text>',
+b2:'<circle cx="100" cy="55" r="20" fill="#ffd84d"/><circle cx="32" cy="55" r="22" fill="#5db7ff"/><circle cx="168" cy="55" r="22" fill="#5db7ff"/><path d="M20 86l24-62M156 86l24-62"/><text x="44" y="17">N</text><text x="180" y="17">N</text><text x="52" y="103">juin : été au nord</text><text x="146" y="116">déc. : hiver au nord</text>',
+b3:'<g fill="#2f66e0" stroke="none"><path d="M25 40h12v12H25zM40 36h12v12H40zM55 42h12v12H55zM28 56h12v12H28zM44 52h12v12H44zM58 58h12v12H58zM34 72h12v12H34zM50 70h12v12H50z"/></g><path d="M150 30l28 16v32l-28 16-28-16V46z"/><g fill="#fff"><circle cx="150" cy="30" r="7"/><circle cx="178" cy="46" r="7"/><circle cx="178" cy="78" r="7"/><circle cx="150" cy="94" r="7"/><circle cx="122" cy="78" r="7"/><circle cx="122" cy="46" r="7"/></g><text x="48" y="114">eau : serrées</text><text x="150" y="114">glace : espacées</text>',
+b4:'<path fill="#ffd84d" d="M32 15L12 60h15l-8 40 28-52H31l12-33z"/><circle cx="175" cy="55" r="10" fill="#fff"/><path d="M175 66v30"/><path stroke="#e0442f" d="M55 38h100m-9-7l9 7-9 7"/><path d="M60 65q10 12 0 24M78 62q13 15 0 30M96 59q16 18 0 36"/><text x="105" y="28">lumière : quasi instantanée</text><text x="90" y="114">son : environ 3 s par km</text>',
+b5:'<path fill="#fff" d="M5 85l35-55 30 55z"/><path stroke="#2f66e0" d="M45 55q25 15 35 35M75 95q12-8 24 0t24 0 24 0 24 0 24 0"/><path stroke="#e0442f" d="M150 80V30m-7 9l7-9 7 9"/><g fill="#fff" stroke-width="2"><path d="M100 103h7v7h-7zM125 107h7v7h-7zM155 102h7v7h-7z"/></g><text x="60" y="22">sels des roches</text><text x="155" y="20">l’eau s’évapore</text><text x="52" y="114">le sel reste</text>'};
+const S=`☀️ 🌬️ 🔵,💨 ☁️ 🌧️,💧 ☀️ ⚪,☀️ 💧 🌈,⚡ 🔥 🔊,⬆️ ➡️ 🌬️,❄️ 💡 ⚪,☀️ 🌫️ 🔴,💨 ❄️ 🌫️,⛰️ ⬇️ 🥶
+🌍 ↗️ ☀️,🌍 🔄 🌙,☀️ 🌕 👀,✨ 🌬️ 👀,⚛️ 💥 ☀️,☄️ 🌕 🕳️,🪨 🟤 🔴,🚀 🌍 🧑‍🚀,🌙 🧲 🌊,⏳ ✨ 🌌
+😮 🧠 ❓,🥵 💧 ❄️,🥶 💪 🪶,🫀 🩸 💪,😴 🧠 💾,🫁 ⚡ 🗣️,🛁 🧠 👆,🩸 ♻️ 🟡,🌾 👃 🤧,🍲 🔄 🔊
+🐱 〰️ 😌,🐶 👅 💨,🐦 🎵 ❤️,🦐 🎨 🦩,🪰 🚫 🦓,🌸 🐝 🍯,💧 🫧 🐟,🌳 🦒 🍃,🧪 ✨ 💬,❄️ 🔋 🐻
+☀️ 🌿 🟢,🍂 ⬇️ 🟡,🌸 🐝 🌼,🌱 💧 ⬆️,🍌 💨 🟤,🌵 🛡️ 💧,🪨 🌊 🧂,🔥 ⬆️ 🌋,🪨 💥 📳,⛰️ ⬇️ 🌊
+🧅 💨 😢,🦠 🫧 🍞,🥚 🔥 ⚪,🌶️ 👅 🔥,🌿 👅 ❄️,🫒 ⬆️ 💧,🌽 💨 🍿,🍝 💧 ↔️,🥤 🔓 🫧,🧂 💧 🚫
+🧼 🛢️ 💧,🔩 💧 🟤,💨 🪞 💧,✋ 🔥 🔩,🧊 ⬆️ 💧,📡 💧 🔥,🎈 ⬆️ 💨,🔥 💨 🕯️,🎈 ⚡ 💇,🧊 🔥 ➡️
+🌍 🧲 🍎,⚓ 💧 ⬆️,💨 ✈️ ⬆️,🧲 🧭 🔩,🗣️ 🧱 👂,⚡ ⏱️ 🔊,💡 💧 ↘️,🚗 🧊 ↔️,💧 🤏 🫧,⚫ ☀️ 🔥
+📱 ⚡ 🔥,🔋 🔄 📉,🛰️ ⏱️ 📍,📶 🧱 📉,⚡ 💡 🍃,👆 ⚡ 📱,🟠 ⚡ 🔌,☀️ 🔲 ⚡,🔊 🎧 🔇,0️⃣ 1️⃣ 💻
+🌍 ☀️ 📅,📜 7️⃣ 📅,🌍 🔄 🕛,🚂 🚦 🚗,⌨️ 📜 🔤,⛳ 💨 🎯,⭕ 🕳️ 🛡️,✈️ ⭕ 💪,👖 🔩 💪,📄 ✂️ ✉️`.split(/[,\n]/);
+const SVG={0:'b0',1:'b1',10:'b2',46:'b5',64:'b3',75:'b4'};
+const illus=i=>SVG[i]?`<svg viewBox="0 0 200 120" aria-hidden="true" fill="none" stroke="#141233" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${DOS[SVG[i]]}</svg>`:`<div class="schema" aria-hidden="true">${S[i].split(' ').join(' <small>→</small> ')}</div>`;
+cartes.forEach((c,i)=>c.id=i);
+const couleurs=['#8fd3ff','#cdb4ff','#ff9b85','#ffd84d','#8ff0c0'];
+const menu=document.getElementById('menu'),grille=document.getElementById('grille');
+function afficher(liste,actif){
+  [...menu.children].forEach(b=>b.setAttribute('aria-pressed',b===actif));
+  grille.textContent='';
+  liste.forEach((c,i)=>{
+    const b=document.createElement('button');b.className='carte';b.style.background=couleurs[i%5];
+    const face=dos=>b.innerHTML=dos?`${illus(c.id)}<p>${c.r}</p><span>Revoir la question</span>`:`<i>${c.icone}</i><b>${c.q}</b><span>Retourner</span>`;
+    let dos=false;face(dos);
+    b.onclick=()=>{b.classList.add('tourne');setTimeout(()=>{dos=!dos;face(dos);b.classList.remove('tourne')},200)};
+    grille.append(b);
+  });
+}
+T.map((t,n)=>[t[1]+' '+t[0],cartes.filter(c=>c.n===n)]).forEach(([nom,liste])=>{
+  const b=document.createElement('button');b.textContent=nom;b.onclick=()=>afficher(liste,b);menu.append(b);
+});
+menu.firstChild.click();
+</script>
+</body>
+</html>
